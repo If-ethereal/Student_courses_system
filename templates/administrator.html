@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理员界面</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: #fff;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+
+        p {
+            text-align: center;
+            color: #555;           /* 深灰色文字 */
+            font-size: 1.1em;      /* 略大于默认字号 */
+            line-height: 1.6;      /* 增加行间距 */
+        }
+
+
+        .user-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .user-table th {
+            background-color: #4361ee;
+            color: white;
+            padding: 12px 15px;
+            text-align: left;
+            font-weight: bold;
+        }
+
+        .user-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .user-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        .user-table tr:hover {
+            background-color: #f1f1f1;
+        }
+
+        .timestamp {
+            font-family: monospace;
+            color: #555;
+        }
+
+        .no-users {
+            text-align: center;
+            padding: 30px;
+            color: #777;
+            font-size: 1.1em;
+        }
+        .btn {
+            width: 120px;
+            padding: 0.75rem;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 10px;
+            text-align: center;
+            display: inline-block;
+            font-weight: bold;
+        }
+
+        /* 红色按钮（危险操作） */
+        .btn-red {
+            background-color: #f44336;
+        }
+        .btn-red:hover {
+            background-color: #d32f2f;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        /* 黄色按钮（警告操作） */
+        .btn-yellow {
+            background-color: #ffeb3b;
+            color: #333; /* 深色文字提高对比度 */
+        }
+        .btn-yellow:hover {
+            background-color: #fbc02d;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        /* 蓝色按钮（主要操作） */
+        .btn-blue {
+            background-color: #2196F3;
+        }
+        .btn-blue:hover {
+            background-color: #1976d2;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        /* 绿色按钮（成功操作） */
+        .btn-green {
+            background-color: #4CAF50;
+        }
+        .btn-green:hover {
+            background-color: #388e3c;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .btn-pink {
+            background-color: #FF69B4;
+        }
+        .btn-pink:hover {
+            background-color: #FF1493;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        /* 遮罩层样式 */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: none;
+            z-index: 1000;
+        }
+
+        /* 弹窗样式 */
+        .popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 400px;
+            max-width: 90%;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            z-index: 1001;
+            display: none;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        /* 表单内部结构 */
+        .form-header {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+            background-color: #f8f9fa;
+            border-radius: 8px 8px 0 0;
+        }
+
+        .form-header h3 {
+            margin: 0;
+            color: #333;
+            font-size: 1.2rem;
+        }
+
+        .form-body {
+            padding: 20px;
+        }
+
+        .form-footer {
+            padding: 15px 20px;
+            border-top: 1px solid #eee;
+            text-align: right;
+            background-color: #f8f9fa;
+            border-radius: 0 0 8px 8px;
+        }
+
+        /* 表单元素样式 */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+        }
+
+        .form-group input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input[type="text"]:focus {
+            border-color: #4a90e2;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.2);
+        }
+
+        /* 按钮样式 */
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-close {
+            background-color: #f1f1f1;
+            color: #555;
+            margin-right: 10px;
+        }
+
+        .btn-close:hover {
+            background-color: #e0e0e0;
+        }
+
+        .btn-submit {
+            background-color: #4a90e2;
+            color: white;
+        }
+
+        .btn-submit:hover {
+            background-color: #3a7bc8;
+        }
+
+        /* 动画效果 */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translate(-50%, -55%);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, -50%);
+            }
+        }
+        /* 容器样式 */
+        .button-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding: 20px;
+        }
+        tr.selected {
+            background-color: #e3f2fd; /* 浅蓝色背景 */
+            font-weight: bold;         /* 加粗文字 */
+        }
+        .error-message {
+            color: #f44336;
+            margin-top: 1rem;
+            text-align: center;
+            display: none;
+        }
+
+
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>用户详细信息</h1>
+
+    {{ if .users }}
+    <table class="user-table">
+        <thead>
+        <tr>
+            <th>选择框</th>
+            <th>用户名</th>
+            <th>姓名</th>
+            <th>密码</th>
+            <th>账号ID</th>
+            <th>创建时间</th>
+            <th>更新时间</th>
+        </tr>
+        </thead>
+        <tbody>
+        {{ range .users }}
+        <tr data-id="{{ .ID }}" data-account="{{ .Account }}">
+            <td><input type="checkbox" class="row-checkbox"></td>
+            <td>{{ .Account }}</td>
+            <td>{{ .Name }}</td>
+            <td>{{ .Password }}</td>
+            <td>{{ .ID }}</td>
+            <td class="timestamp">{{ .CreatedAt.Format "2006-01-02 15:04:05" }}</td>
+            <td class="timestamp">{{ .UpdatedAt.Format "2006-01-02 15:04:05" }}</td>
+
+        </tr>
+        {{ end }}
+        </tbody>
+    </table>
+    <div id="errorMessage" class="error-message"></div>
+    <div class="button-container">
+        <form id="AddForm" action="/user/administrator" method="POST">
+            <button class="btn btn-green">添加</button>
+        </form>
+        <form id="ChangeForm" action="/user/administrator" method="POST">
+            <button class="btn btn-yellow">修改</button>
+        </form>
+        <form id="FindForm" action="/user/administrator" method="POST">
+            <button class="btn btn-blue" type="submit" id="searchbtn">查找</button>
+        </form>
+        <form id="DeleteForm" action="/user/administrator" method="POST">
+            <button class="btn btn-red">删除</button>
+        </form>
+        <form id="DownloadForm" action="/user/administrator/download" method="POST">
+            <button class="btn btn-pink" type="submit" id="downLoadBtn">下载选中数据</button>
+        </form>
+        <button type="button" id="exitBtn" class="btn" style="position: absolute; left: 420px; background-color: #e74c3c;">
+                退出管理界面
+        </button>
+    </div>
+    <p>今日登录网站的用户有{{ .LoginNumbers}}个</p>
+    {{ else }}
+    <div class="no-users">
+        未找到用户信息
+    </div>
+    {{ end }}
+</div>
+<div class="overlay" id="overlay"></div>
+<div class="popup" id="popup">
+    <form id="SearchForm" action="/user/administrator" method="POST">
+        <div class="form-header">
+            <h3>用户查询</h3>
+        </div>
+        <div class="form-body">
+            <div class="form-group">
+                <label for="name">姓名：</label>
+                <input type="text" id="name" name="name" placeholder="请输入姓名" />
+            </div>
+        </div>
+        <div class="form-footer">
+            <button id="closebtn" type="button" class="btn btn-close">关闭</button>
+            <button type="submit" class="btn btn-submit">提交</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    const exitbtn=document.getElementById('exitBtn')
+    exitbtn.addEventListener('click', function() {
+        let targetUrl;
+        const user="{{.account}}"
+        const serverHost = window.location.host;
+        targetUrl = `http://${serverHost}/login`;
+        setTimeout(() => {
+            window.location.href = targetUrl;
+        }, 300);
+    });
+    const searchbtn=document.getElementById('searchbtn')
+    const closebtn=document.getElementById('closebtn');
+    const popup=document.getElementById('popup');
+    const overlay=document.getElementById('overlay');
+    searchbtn.addEventListener('click', function() {
+        popup.style.display = 'block';
+        overlay.style.display = 'block';
+    });
+    closebtn.addEventListener('click', function() {
+        popup.style.display = 'none';
+        overlay.style.display = 'none';
+    });
+    document.getElementById('SearchForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        popup.style.display = 'none';
+        overlay.style.display = 'none';
+        const formData = new FormData(this);
+        fetch(this.action, {
+            method: 'POST',
+            body: formData
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    let targetUrl;
+                    const serverHost = window.location.host;
+                    targetUrl = `http://${serverHost}/user/administrator?account=${data.Accounts}`;
+                    setTimeout(() => {
+                        window.location.href = targetUrl;
+                    }, 300);
+                }
+            })
+    })
+
+    function showError(message) {
+        const errorElement = document.getElementById('errorMessage');
+        errorElement.textContent = message;
+        errorElement.style.display = 'block';
+        setTimeout(() => {
+            errorElement.style.display = 'none';
+        }, 3000);
+    }
+
+    document.querySelectorAll('.button-container form').forEach(form => {
+        form.addEventListener('submit', function(e) {
+            // 查找操作不需要选择行
+            const selectedAccounts = getSelectedAccounts();
+            if (this.id === 'AddForm') return;
+            if (this.id === 'ChangeForm' && selectedAccounts.length>1){
+                e.preventDefault();
+                showError('修改时一次请只选择一条操作行');
+                return;
+            }
+            if (this.id === 'FindForm'){
+                return;
+            }
+
+            if (selectedAccounts.length === 0) {
+                e.preventDefault();
+                showError('请先选择要操作的数据行');
+                return;
+            }
+        })
+    })
+    document.querySelectorAll('.row-checkbox').forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+            this.closest('tr').classList.toggle('selected', this.checked);
+        });
+    });
+
+    function getSelectedAccounts() {
+        return Array.from(document.querySelectorAll('.row-checkbox:checked'))
+            .map(checkbox => checkbox.closest('tr').dataset.account);
+    }
+    document.getElementById('AddForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        let targetUrl;
+        const serverHost = window.location.host;
+        targetUrl = `http://${serverHost}/user/administrator/add`;
+        setTimeout(() => {
+            window.location.href = targetUrl;
+        }, 300);
+    })
+
+    document.getElementById('ChangeForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const selectedAccounts = getSelectedAccounts();
+        if (selectedAccounts.length>1) {
+            showError('修改时一次请只选择一条操作行');
+            return;
+        }
+        if (selectedAccounts.length===0) {
+            showError('请先选择要操作的数据行');
+            return;
+        }
+        const formData = new FormData();
+        formData.append('Accounts', JSON.stringify(selectedAccounts));
+        const Accounts=formData.get('Accounts');
+        let targetUrl;
+        const serverHost = window.location.host;
+        targetUrl = `http://${serverHost}/user/administrator/change?account=${Accounts}`;
+        setTimeout(() => {
+            window.location.href = targetUrl;
+        }, 300);
+    })
+
+    document.getElementById('DownloadForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const selectedAccounts = getSelectedAccounts();
+
+        if (selectedAccounts.length === 0) {
+            showError('请先选择要操作的数据行');
+            return;
+        }
+
+        // 创建隐藏表单并提交
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = this.action;
+
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'Accounts';
+        input.value = JSON.stringify(selectedAccounts);
+
+        form.appendChild(input);
+        document.body.appendChild(form);
+        form.submit();
+        document.body.removeChild(form);
+    });
+    // document.getElementById('DownloadForm').addEventListener('submit', function(e) {
+    //     e.preventDefault();
+    //     const selectedAccounts = getSelectedAccounts();
+    //     const formData = new FormData();
+    //     formData.append('Accounts', JSON.stringify(selectedAccounts));//JSON.stringify(selectedAccounts)
+    //     const Accounts=formData.get('Accounts');
+    //     if (selectedAccounts.length===0) {
+    //         showError('请先选择要操作的数据行');
+    //         return;
+    //     }
+    //     fetch(this.action, {
+    //         method: 'POST',
+    //         body: formData
+    //     })
+    //         .then(response => response.json())
+    //         .then(data => {
+    //             if (data.success) {
+    //                 let targetUrl;
+    //                 const serverHost = window.location.host;
+    //                 targetUrl = `http://${serverHost}/user/administrator`;
+    //         setTimeout(() => {
+    //             window.location.href = targetUrl;
+    //         }, 300);
+    //          }
+    //         })
+    //
+    // })
+    document.getElementById('FindForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const selectedAccounts = getSelectedAccounts();
+        const formData = new FormData();
+        formData.append('Accounts', JSON.stringify(selectedAccounts));//JSON.stringify(selectedAccounts)
+        const Accounts=formData.get('Accounts');
+        if (selectedAccounts.length===0) {
+            showError('请先选择要操作的数据行');
+            return;
+        }
+
+        // fetch(this.action, {
+        //     method: 'POST',
+        //     body: formData
+        // })
+        //     .then(response => response.json())
+        //     .then(data => {
+        //         if (data.success) {
+                    let targetUrl;
+                    const serverHost = window.location.host;
+                    targetUrl = `http://${serverHost}/user/administrator?account=${Accounts}`;
+                    setTimeout(() => {
+                        window.location.href = targetUrl;
+                    }, 300);
+            //     }
+            // })
+
+    })
+    document.getElementById('DeleteForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const selectedAccounts = getSelectedAccounts();
+        const formData = new FormData();
+        formData.append('Accounts', JSON.stringify(selectedAccounts));//JSON.stringify(selectedAccounts)
+        const Accounts=formData.get('Accounts');
+        if (selectedAccounts.length===0) {
+            showError('请先选择要操作的数据行');
+            return;
+        }
+        fetch(this.action, {
+            method: 'DELETE',
+            body: formData
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    let targetUrl;
+                    const serverHost = window.location.host;
+                    targetUrl = `http://${serverHost}/user/administrator`;
+                    setTimeout(() => {
+                        window.location.href = targetUrl;
+                    }, 300);
+                }
+            })
+    })
+
+    // document.querySelectorAll('.btn-action').forEach(btn => {
+    //     btn.addEventListener('click', function() {
+    //         const row = this.closest('tr');
+    //         const rowId = row.dataset.id;
+    //         const action = this.dataset.action;
+    //
+    //         // 根据不同操作执行不同逻辑
+    //         if (action === 'edit') {
+    //             editRow(rowId);
+    //         }
+    //         // 可以添加其他操作...
+    //     });
+    // });
+</script>
+</body>
+</html>

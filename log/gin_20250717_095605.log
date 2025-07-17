@@ -1,0 +1,40 @@
+[GIN-debug] [WARNING] Creating an Engine instance with the Logger and Recovery middleware already attached.
+
+[GIN-debug] [WARNING] Running in "debug" mode. Switch to "release" mode in production.
+ - using env:	export GIN_MODE=release
+ - using code:	gin.SetMode(gin.ReleaseMode)
+
+[GIN-debug] Loaded HTML Templates (9): 
+	- change.html
+	- host.html
+	- login.html
+	- selectCourse.html
+	- 
+	- add.html
+	- administrator.html
+	- dropClass.html
+	- prompt.html
+
+[GIN-debug] GET    /login                    --> postgresql/controller/api.GetLogin (3 handlers)
+[GIN-debug] POST   /login                    --> main.main.func1 (3 handlers)
+[GIN-debug] GET    /prompt                   --> postgresql/controller/api.GetPrompt (3 handlers)
+[GIN-debug] GET    /user/host                --> main.main.func3 (5 handlers)
+[GIN-debug] GET    /user/selectCourse        --> main.main.func4 (5 handlers)
+[GIN-debug] POST   /user/selectCourse        --> main.main.func5 (4 handlers)
+[GIN-debug] GET    /user/administrator       --> main.main.func6 (5 handlers)
+[GIN-debug] POST   /user/administrator       --> main.main.func7 (4 handlers)
+[GIN-debug] DELETE /user/administrator       --> main.main.func8 (4 handlers)
+[GIN-debug] GET    /user/administrator/add   --> postgresql/controller/api.GetAdministratorAdd (4 handlers)
+[GIN-debug] POST   /user/administrator/download --> main.main.func9 (4 handlers)
+[GIN-debug] POST   /user/administrator/add   --> main.main.func10 (4 handlers)
+[GIN-debug] GET    /user/administrator/change --> postgresql/controller/api.GetAdministratorChange (4 handlers)
+[GIN-debug] POST   /user/administrator/change --> main.main.func11 (4 handlers)
+[GIN-debug] GET    /user/dropCourse          --> main.main.func12 (5 handlers)
+[GIN-debug] DELETE /user/dropCourse          --> main.main.func13 (4 handlers)
+[GIN-debug] POST   /user/upload              --> postgresql/controller/api.UploadFile (4 handlers)
+[GIN-debug] [WARNING] You trusted all proxies, this is NOT safe. We recommend you to set a value.
+Please check https://pkg.go.dev/github.com/gin-gonic/gin#readme-don-t-trust-all-proxies for details.
+[GIN-debug] Environment variable PORT is undefined. Using port :8080 by default
+[GIN-debug] Listening and serving HTTP on :8080
+[GIN] 2025/07/17 - 09:56:09 | 400 |    105.9074ms |             ::1 | POST     "/login"
+[GIN] 2025/07/17 - 09:56:10 | 200 |    125.7771ms |             ::1 | GET      "/user/host"

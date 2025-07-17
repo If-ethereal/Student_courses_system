@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户信息详情</title>
+    <style>
+        /* 基础样式 */
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            background-color: #f8f9fa;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+        .user-info {
+            margin-top: 20px;
+        }
+        .info-row {
+            display: flex;
+            margin-bottom: 15px;
+            align-items: center;
+        }
+        .info-label {
+            font-weight: bold;
+            min-width: 120px;
+            color: #7f8c8d;
+        }
+        .info-value {
+            flex: 1;
+            padding: 8px 12px;
+            background: #f1f1f1;
+            border-radius: 4px;
+            word-break: break-all;
+        }
+        .error-message {
+            color: #e74c3c;
+            background: #fde8e8;
+            padding: 15px;
+            border-radius: 4px;
+            text-align: center;
+            margin-top: 20px;
+        }
+        .timestamp {
+            font-family: monospace;
+            color: #666;
+        }
+        button {
+            width: 100%;
+            padding: 0.75rem;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .quit-container {
+            background-color: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 300px;
+            margin: 30px auto 0;
+            border: 1px solid #e0e0e0;
+            transition: all 0.3s ease;
+        }
+        .quit-container:hover {
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+            transform: translateY(-2px);
+        }
+
+
+
+        #quitForm button {
+            background-color: #e74c3c;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+        #quitForm button:hover {
+            background-color: #c0392b;
+        }
+
+
+        .course-container {
+            background-color: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 300px;
+            margin: 30px auto 0;
+            border: 1px solid #e0e0e0;
+            transition: all 0.3s ease;
+        }
+        .course-container:hover {
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+            transform: translateY(-2px);
+        }
+
+        #courseForm button {
+            background-color: #3498db; /* 蓝色替代原来的红色 */
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 0.8rem;
+            border-radius: 4px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        #courseForm button:hover {
+            background-color: #2980b9; /* 深蓝色悬停状态 */
+        }
+
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>用户详细信息</h1>
+    <form action="/user/upload" id="LoadFile" method="post" enctype="multipart/form-data">
+        <input type="file" name="f1">
+        <input type="submit" value="上传">
+    </form>
+    <!-- 用户信息展示区 -->
+    {{ if .username }}
+    <div class="user-info">
+        <div class="info-row">
+            <div class="info-label">用户名</div>
+            <div class="info-value">{{ .username }}</div>
+        </div>
+        <div class="info-row">
+            <div class="info-label">姓名</div>
+            <div class="info-value">{{ .name }}</div>
+        </div>
+        <div class="info-row">
+            <div class="info-label">账号ID</div>
+            <div class="info-value">{{ .account }}</div>
+        </div>
+        <div class="info-row">
+            <div class="info-label">创建时间</div>
+            <div class="info-value timestamp">
+                {{ .create_time.Format "2006-01-02 15:04:05" }}
+            </div>
+        </div>
+        <div class="info-row">
+            <div class="info-label">更新时间</div>
+            <div class="info-value timestamp">
+                {{ .update_time.Format "2006-01-02 15:04:05" }}
+            </div>
+        </div>
+        <div class="info-row">
+            <div class="info-label">所选课程</div>
+            <div class="info-value">{{ .courses}}</div>
+        </div>
+    </div>
+
+    <div class="quit-container">
+        <form id="quitForm" action="/login" method="GET">
+            <button type="submit">退出当前账户</button>
+        </form>
+    </div>
+
+    <div class="course-container">
+        <form id="courseForm">
+            <button type="submit">选择课程</button>
+        </form>
+    </div>
+
+    <div class="course-container">
+        <form id="deCourseForm">
+            <button type="submit">退选课程</button>
+        </form>
+    </div>
+
+
+
+
+
+<!--    <div class="quit-container">-->
+<!--        <h1></h1>-->
+<!--        <form id="quitForm" action="/login" method="GET">-->
+<!--            <button type="submit">退出当前账户</button>-->
+<!--        </form>-->
+<!--    </div>-->
+    {{ else }}
+    <!-- 错误提示 -->
+    <div class="error-message">
+        {{ if .error }}
+        {{ .error }}
+        {{ else }}
+        登录态已过期，请返回登录页面重新登录
+        {{ end }}
+    </div>
+
+    {{ end }}
+</div>
+<script>
+    document.getElementById('LoadFile').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const formData=new FormData(this)
+        fetch('/user/upload',{
+            method:'POST',
+            body:formData
+        }).then(response=>response.json())
+            .then(data=>{
+                if (data.success) {
+                    alert('上传成功')
+                    let targetUrl;
+                    const serverHost = window.location.host;
+                    targetUrl = `http://${serverHost}/user/host`;
+                    setTimeout(() => {
+                        window.location.href = targetUrl;
+                    }, 300);
+                }
+                else{
+                    alert('上传失败！');
+                }
+            })
+
+    })
+    document.getElementById('quitForm').addEventListener('submit', function(e) {
+        const serverHost = window.location.host;
+        const targetUrl =`http://${serverHost}/login`;
+        setTimeout(() => {
+            window.location.href = targetUrl;
+        }, 300);
+    });
+    document.getElementById('courseForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const serverHost = window.location.host;
+        const targetUrl =`http://${serverHost}/user/selectCourse`;
+        setTimeout(() => {
+            window.location.href = targetUrl;
+        }, 300);
+    });
+    document.getElementById('deCourseForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const serverHost = window.location.host;
+        const targetUrl =`http://${serverHost}/user/dropCourse`;
+        setTimeout(() => {
+            window.location.href = targetUrl;
+        }, 300);
+    });
+</script>
+</body>
+</html>
